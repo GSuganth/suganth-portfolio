@@ -1,71 +1,77 @@
-import React, { useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
-import Navbar from "./components/layout/Navbar";
+import React, { useEffect, useState } from "react";
+import { MotionConfig } from "framer-motion";
+import Navbar, { navSections } from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
-import ParticleBackground from "./components/canvas/ParticleBackground";
-
-// Page Views
-import Hero from "./pages/Hero";
-import About from "./pages/About";
-import Skills from "./pages/Skills";
-import Projects from "./pages/Projects";
-import Certifications from "./pages/Certifications";
-import Contact from "./pages/Contact";
+import HeroSection from "./components/sections/HeroSection";
+import AboutSection from "./components/sections/AboutSection";
+import SkillsSection from "./components/sections/SkillsSection";
+import ExperienceSection from "./components/sections/ExperienceSection";
+import FeaturedProjectsSection from "./components/sections/FeaturedProjectsSection";
+import OtherProjectsSection from "./components/sections/OtherProjectsSection";
+import EducationCertificationsSection from "./components/sections/EducationCertificationsSection";
+import ContactSection from "./components/sections/ContactSection";
 
 export default function App() {
-  const location = useLocation();
+  const [activeSection, setActiveSection] = useState("hero");
 
-  // Scroll to top automatically on route change
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [location.pathname]);
+    const sectionIds = navSections.map((s) => s.id);
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+
+        if (visible.length > 0) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: "-25% 0px -55% 0px",
+        threshold: [0.1, 0.25, 0.5],
+      }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div className="min-h-screen bg-[#040711] text-slate-100 flex flex-col relative overflow-x-hidden selection:bg-emerald-500/25 selection:text-emerald-300">
-      {/* Heavily Animated Glowing Gradient Blurs (Deep Dark Background Atmosphere) */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        {/* Glowing Emerald / Spring Blob */}
-        <div className="absolute -top-[15%] left-[10%] w-[35rem] h-[35rem] rounded-full bg-emerald-500/15 blur-[130px] animate-blob" />
-        
-        {/* Glowing Cyber Cyan Blob */}
-        <div className="absolute top-[35%] -right-[10%] w-[32rem] h-[32rem] rounded-full bg-cyan-500/12 blur-[140px] animate-blob-slow" />
-        
-        {/* Glowing Deep Indigo/Violet Blob */}
-        <div className="absolute -bottom-[10%] left-[20%] w-[38rem] h-[38rem] rounded-full bg-indigo-600/15 blur-[150px] animate-blob" />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#060913] text-slate-100 flex flex-col relative overflow-x-hidden">
+        {/* Subtle Ambient Background */}
+        <div
+          className="fixed inset-0 pointer-events-none z-0"
+          aria-hidden="true"
+        >
+          <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[56rem] h-[28rem] rounded-full bg-blue-600/10 blur-[120px]" />
+          <div className="absolute bottom-0 right-0 w-[32rem] h-[24rem] rounded-full bg-indigo-600/8 blur-[120px]" />
+        </div>
 
-        {/* Ambient Subtle Grid Pattern Overlay */}
-        <div 
-          className="absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage: `radial-gradient(rgba(255, 255, 255, 0.4) 1px, transparent 1px)`,
-            backgroundSize: "28px 28px",
-          }}
-        />
+        {/* Sticky Responsive Navigation */}
+        <Navbar activeSection={activeSection} />
+
+        {/* Single-Page Vertical Scrolling Portfolio */}
+        <main className="flex-grow flex flex-col relative z-10">
+          <HeroSection />
+          <AboutSection />
+          <SkillsSection />
+          <ExperienceSection />
+          <FeaturedProjectsSection />
+          <OtherProjectsSection />
+          <EducationCertificationsSection />
+          <ContactSection />
+        </main>
+
+        {/* Footer */}
+        <Footer />
       </div>
-
-      {/* Interactive Particles.js Canvas Reacting to Cursor / Touch */}
-      <ParticleBackground />
-
-      {/* Glassmorphic Navbar */}
-      <Navbar />
-
-      {/* Full-Page Seamless Animated Router */}
-      <main className="flex-grow flex flex-col relative z-10">
-        <AnimatePresence mode="wait">
-          <Routes location={location} key={location.pathname}>
-            <Route path="/" element={<Hero />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/skills" element={<Skills />} />
-            <Route path="/projects" element={<Projects />} />
-            <Route path="/certifications" element={<Certifications />} />
-            <Route path="/contact" element={<Contact />} />
-          </Routes>
-        </AnimatePresence>
-      </main>
-
-      {/* System Footer */}
-      <Footer />
-    </div>
+    </MotionConfig>
   );
 }
